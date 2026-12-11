@@ -3,7 +3,7 @@
   --muted: rgba(244, 241, 234, 0.6);
   --panel: rgba(12, 16, 24, 0.72);
   --line: rgba(244, 241, 234, 0.14);
-  font-family: 'Helvetica Neue', 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-family: 'Helvetica Neue', system-ui, sans-serif;
 }
 
 * {
@@ -184,7 +184,7 @@ canvas {
   inset: 0;
   z-index: 12;
   pointer-events: none;
-  font-family: 'Helvetica Neue', 'Chiron GoRound TC', 'PingFang SC', system-ui, sans-serif;
+  font-family: 'Helvetica Neue', system-ui, sans-serif;
 }
 
 /* 发丝内框 */
@@ -236,6 +236,14 @@ canvas {
   text-transform: none;
   letter-spacing: 0.12em;
   color: rgba(244, 241, 234, 0.7);
+}
+.hero-meta .hm-role {
+  display: block;
+  max-width: min(260px, 32vw);
+  margin-top: 4px;
+  text-transform: none;
+  letter-spacing: 0.025em;
+  line-height: 1.35;
 }
 .hm-tl {
   top: calc(var(--m) + 16px);
@@ -289,14 +297,14 @@ canvas {
 .about-body {
   margin: 0.5em auto 0;
   max-width: min(660px, 88vw);
-  font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', serif;
+  font-family: 'Cormorant Upright', Georgia, serif;
   font-weight: 500;
   font-size: clamp(8px, 1.05vw, 16px);
   line-height: 1.2;
   color: var(--ink);
 }
 
-/* 正文内 ZOOOP 链接：容器是 pointer-events:none，链接需单独开启可点 */
+/* Timeline links remain clickable above the fixed canvas. */
 .about-link {
   pointer-events: auto;
   color: inherit;
@@ -310,42 +318,6 @@ canvas {
   border-bottom-color: #ffd9b3;
 }
 
-/* 中文正文：拉丁衬线字体不含汉字，切到系统中文字体并放大行距 */
-.about[lang='zh'] .about-body {
-  font-family: 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-weight: 400;
-  font-size: clamp(8.8px, 0.92vw, 12.8px);
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-}
-
-/* ---------- 右上角中英切换 ---------- */
-.lang-toggle {
-  position: fixed;
-  top: 16px;
-  right: 18px;
-  z-index: 110;
-  min-width: 52px;
-  padding: 7px 16px;
-  font-family: 'Helvetica Neue', 'Chiron GoRound TC', 'PingFang SC', system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  background: rgba(12, 16, 24, 0.78);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-
-.lang-toggle:hover {
-  color: var(--ink);
-  background: rgba(20, 26, 38, 0.92);
-  border-color: rgba(244, 241, 234, 0.3);
-}
-
 /* ---------- 履历时间轴 ---------- */
 .resume {
   /* 正文与 resume 间距拉大约一倍 */
@@ -357,7 +329,7 @@ canvas {
   width: min(480px, 90vw);
   margin: 0 6vw 0 auto;
   text-align: left;
-  font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', serif;
+  font-family: 'Cormorant Upright', Georgia, serif;
   font-weight: 600;
   font-size: clamp(28px, 5vw, 56px);
   letter-spacing: 0.02em;
@@ -390,8 +362,7 @@ canvas {
 }
 
 .tl-entry:last-child {
-  /* 末条（zooop）尾部空间：与 .resume 底部 padding 合计约 70vh，
-     使滚到底时末条顶部正好停在视口 30vh（NODE_LINE）处、动画走满第 250 帧 */
+  /* Leave enough space for the final timeline item to reach its camera focus. */
   padding-bottom: 38vh;
 }
 
@@ -544,30 +515,6 @@ canvas {
   border-color: rgba(244, 241, 234, 0.4);
   background: rgba(244, 241, 234, 0.06);
   transform: translateY(-2px);
-}
-
-/* ZOOOP 动态 logo */
-.zooop-logo-link {
-  pointer-events: auto;
-  display: inline-flex;
-  color: var(--ink);
-  transition: color 0.2s ease;
-}
-
-.zooop-logo-link:hover {
-  color: #ffd9b3;
-}
-
-.zooop-logo {
-  display: block;
-  height: 20.8px;
-  width: auto;
-}
-
-/* 中文履历：行距放宽一点更耐读 */
-.resume[lang='zh'] .tl-points li,
-.resume[lang='zh'] .tl-role {
-  line-height: 1.75;
 }
 
 /* ---------- 顶部署名小字 ---------- */
@@ -917,7 +864,7 @@ canvas {
   background: radial-gradient(120% 120% at 30% 25%, rgba(48, 55, 60, 0.5), rgba(29, 33, 36, 0.98));
 }
 .wk-card-cover-no {
-  font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', serif;
+  font-family: 'Cormorant Upright', Georgia, serif;
   font-size: clamp(40px, 7vw, 88px);
   font-weight: 600;
   line-height: 1;
@@ -964,7 +911,7 @@ canvas {
   top: clamp(16px, 4vh, 40px);
   left: clamp(24px, 6vw, 80px);
   z-index: 2;
-  font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', serif;
+  font-family: 'Cormorant Upright', Georgia, serif;
   font-weight: 600;
   font-size: clamp(22px, 3vw, 38px);
   letter-spacing: 0.02em;
@@ -1127,11 +1074,6 @@ canvas {
   letter-spacing: 0.04em;
 }
 
-/* 中文作品区：行距放宽 */
-.works[lang='zh'] .wk-line-name {
-  line-height: 1.5;
-}
-
 /* ---------- 作品全屏沉浸详情 ---------- */
 .wk-detail-backdrop {
   position: fixed;
@@ -1217,7 +1159,7 @@ canvas {
   background: radial-gradient(120% 120% at 30% 20%, rgba(48, 55, 60, 0.5), rgba(29, 33, 36, 0.98));
 }
 .wk-detail-ph-text {
-  font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', serif;
+  font-family: 'Cormorant Upright', Georgia, serif;
   font-size: clamp(28px, 5vw, 72px);
   font-weight: 600;
   line-height: 1.1;
@@ -1438,7 +1380,6 @@ canvas {
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
   transition: stroke-dashoffset 0.35s ease;
-  filter: drop-shadow(0 0 6px rgba(111, 144, 111, 0.55));
 }
 
 @keyframes lrSpin {

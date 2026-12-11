@@ -1,0 +1,9 @@
+yenepoya-university
+ai-ml-student
+open-to-work
+cgpa-8-0
+building-rag
+code-mode
+model-training
+build-with-python
+ship-it

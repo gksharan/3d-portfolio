@@ -1,0 +1,8 @@
+A 3x3 sheet of nine die-cut stickers, arranged in a perfectly even grid on a single flat pure magenta #FF00FF background for clean removal. Bold funky retro pop-art career sticker style: anthropomorphic career objects with expressive friendly faces, thick black outlines and thick clean white die-cut borders; chunky rounded uppercase typography integrated into each design; varied badge shapes; limited cream, tomato red, mustard yellow, teal and cobalt palette; crisp high contrast edges, no blur, no gradients, no extra text.
+
+Grid order strictly row by row, left to right. Render each quoted phrase exactly as written, with correct spelling, complete letters, no other words:
+Row 1: a proud university pennant mascot holding a book, text "YENEPOYA UNIVERSITY"; a cheerful student robot with a small laptop, text "AI/ML STUDENT"; a friendly briefcase mascot ready for a new job, text "OPEN TO WORK".
+Row 2: a triumphant trophy with a small neural-network motif, text "CGPA 8.0"; an energetic glowing AI brain with tiny retrieval cards, text "BUILDING RAG"; a winking laptop with tiny arms, text "CODE MODE".
+Row 3: a happy graphics processor mascot with subtle circuit marks, text "MODEL TRAINING"; a confident Python snake curled around a code window (not a real animal), text "BUILD WITH PYTHON"; a retro rocket mascot launching upward, text "SHIP IT".
+
+All nine stickers must be separate, fully inside the image, and centered within their own cells. Even large gaps between stickers, clean silhouette shapes, crisp white borders, no overlaps, no crop, no watermark, no grid lines, no extra decoration disconnected from its sticker. The magenta background must be perfectly uniform with no shadows or texture.
