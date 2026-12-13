@@ -44,6 +44,7 @@ interface ResumeEntry {
   period: string
   place: string
   role?: string
+  body?: string
   logo?: { src: string; alt: string }
   points?: string[]
   groups?: ResumeGroup[]
@@ -54,40 +55,33 @@ const RESUME = {
     {
       period: 'Expected Sep 2027',
       place: 'Yenepoya University',
-      role: 'MCA, Artificial Intelligence & Machine Learning · CGPA 8.00/10.0',
-    },
-    {
-      period: '2022–2025',
-      place: 'Canara College',
-      role: 'B.Sc. Computer Science · CGPA 7.69/10.0',
-    },
-    {
-      period: '2024–2026',
-      place: 'AWS APAC Solutions Architecture – Virtual Experience (Forage)',
-      points: [
-        'Designed a scalable AWS Elastic Beanstalk architecture and presented it to technical and non-technical audiences.',
-        'Deloitte Australia Cyber Job Simulation (Forage): analyzed web logs to identify suspicious behavior in a simulated breach.',
-      ],
+      role: 'Artificial Intelligence & Machine Learning',
+      body: 'Final-year MCA student, CGPA 8.00/10.0. Building deep learning and generative AI projects end to end.',
     },
     {
       period: 'MCA Mini-Project',
-      place: 'Face Deblurring and Detection using Conditional GAN',
-      role: 'Yenepoya Institute',
-      points: [
-        'Built a U-Net Conditional GAN in PyTorch, integrated CNN face detection, and created a Flask drag-and-drop app.',
-        'Evaluated results with metrics and iterated on model performance.',
-      ],
+      place: 'Multimodal RAG',
+      role: 'Conversational AI for PDF understanding',
+      body: 'Reads text, tables, and images, then answers questions with Groq LLMs, Hugging Face embeddings, and FAISS. Built with a Streamlit UI and chat history.',
     },
     {
-      period: 'MCA Mini-Project',
-      place: 'Multimodal RAG – Conversational AI for PDF Understanding',
-      role: 'Yenepoya Institute',
-      points: [
-        'Extracted text, tables, and images; connected Groq LLMs, Hugging Face embeddings, LangChain MultiVectorRetriever, and FAISS.',
-        'Built a Streamlit UI with persistent document indexing and chat history.',
-        'Certifications: CLLMSE (2025), Hugging Face Agents Course (2025), AWS AI Practitioner Challenge (2026), Microsoft Azure AI Essentials (2024).',
-      ],
-      groups: [{ heading: 'Find me online', links: SOCIAL_LINKS }],
+      period: 'Find me online',
+      place: 'Connect with Sharan',
+      role: 'Follow my projects and updates',
+      body: 'I share my AI/ML projects, learning journey, and updates here. Choose a platform below to connect.',
+      groups: [{ links: SOCIAL_LINKS }],
+    },
+    {
+      period: 'Open to work',
+      place: "Let's build something",
+      role: 'AI/ML · Deep Learning · Generative AI',
+      body: 'Open to AI/ML internship opportunities and collaborations in deep learning and generative AI.',
+    },
+    {
+      period: "2027 · What's Next",
+      place: 'A New Chapter',
+      role: 'Looking for an AI/ML internship',
+      body: "I'm ready to take what I've built in deep learning and RAG into real-world systems. If you're working on something interesting, let's talk.",
     },
   ],
 }
@@ -185,6 +179,11 @@ function Entry({ entry, index }: { entry: ResumeEntry; index: number }) {
           <motion.div className="tl-role" variants={itemV}>
             {entry.role}
           </motion.div>
+        )}
+        {entry.body && (
+          <motion.p className="tl-description" variants={itemV}>
+            {entry.body}
+          </motion.p>
         )}
         {entry.points && (
           <motion.ul className="tl-points" variants={itemV}>

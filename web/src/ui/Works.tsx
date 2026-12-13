@@ -10,20 +10,18 @@ const EASE = [0.22, 1, 0.36, 1]
 
 // 极简清单的一行：作品名靠左、数据(播放量/标签)靠右、发丝线分隔；整行可点开全屏详情
 function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkListItem) => void }) {
-  const hasMeta = item.meta || (item.tags && item.tags.length)
   return (
     <li className="wk-line">
       <button className="wk-line-btn" onClick={() => onOpen(item)}>
         <span className="wk-line-name">{item.name}</span>
-        {hasMeta && (
-          <span className="wk-line-meta">
-            {item.meta && <span className="wk-line-num">{item.meta}</span>}
-            {item.tags &&
-              item.tags.map((t, i) => (
-                <span key={i} className="wk-line-tag">
-                  {t}
-                </span>
-              ))}
+        {item.meta && <span className="wk-line-description">{item.meta}</span>}
+        {item.tags && item.tags.length > 0 && (
+          <span className="wk-line-tags">
+            {item.tags.map((t, i) => (
+              <span key={i} className="wk-line-tag">
+                {t}
+              </span>
+            ))}
           </span>
         )}
       </button>

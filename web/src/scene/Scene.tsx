@@ -15,6 +15,9 @@ const RESUME_FRAMES = M * FRAMES_PER_NODE // 履历区帧数：每节点 FRAMES_
 const WORKS_ENTRANCE = 50 // 作品区"入场"（画廊屏幕从底部滑入覆盖）占的帧数
 const FPS = 24 // 所有 clip @24fps 共享时间轴；相机动画总帧数运行时从 CameraAction clip 读（见 totalFrames）
 const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
+const EYE_TRACKING_STRENGTH = 1
+const MAX_EYE_YAW_DEG = 7
+const MAX_EYE_PITCH_DEG = 4
 
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
 function Lights() {
@@ -70,7 +73,7 @@ function Man2({
   // mobilePullback：移动端相机沿「焦点→相机」方向拉远的倍率（1 = 不变，1.2 = 远 20%）
   // mobileTimelineShift：移动端「时间轴阶段」相机水平位移，单位=视距占比（正=左移，负=右移，0=关）
   const cam = {
-    damping: 0.16,
+    damping: 0.11,
     dwell: 0.22,
     parallax: 4,
     parallaxEase: 0.1,
@@ -78,23 +81,29 @@ function Man2({
     mobileTimelineShift: 0.12,
   }
 
+  const eyeConfig = {
+    enabled: true,
+    invertX: false,
+    invertY: false,
+    smooth: 0.18,
+    crossEye: 2,
+    crossRadius: 0.25,
+  }
+
   const get = useThree((s) => s.get)
+  const gl = useThree((s) => s.gl)
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
 
   // Clone the complete model, including its baked portrait stickers and camera timeline.
-  const { model, points, startPoint, glbCam, focusNode, eyeL, eyeR, pupilL, pupilR } = useMemo(() => {
+  const { model, eyes, points, startPoint, glbCam, focusNode } = useMemo(() => {
     const clone = scene.clone(true)
+    const eyes: any[] = []
     const pmap: Record<string, any> = {}
     let startPoint: any = null
     let glbCam: any = null
     let focusNode: any = null
     clone.traverse((o: any) => {
       if (o.isMesh) {
-        if (o.name === 'face' && o.geometry?.index) {
-          // Rebuild smooth normals on a private geometry copy; keep the GLB and stickers unchanged.
-          o.geometry = o.geometry.clone()
-          o.geometry.computeVertexNormals()
-        }
         o.castShadow = true
         o.receiveShadow = true
       }
@@ -103,70 +112,39 @@ function Man2({
       if (o.name === 'focus-start' || o.name === 'focus-0') startPoint = o
       if (o.name === 'focus-works') focusNode = o
       if (POINTS.includes(o.name)) pmap[o.name] = o
+      if (o.isMesh && /eye/i.test(o.name)) {
+        o.geometry.computeVertexNormals()
+        const materials = Array.isArray(o.material) ? o.material : [o.material]
+        materials.forEach((material: any) => {
+          material.flatShading = false
+          material.needsUpdate = true
+        })
+        eyes.push({ obj: o, base: o.quaternion.clone(), x: o.position.x })
+      }
     })
     const pts = POINTS.map((n) => pmap[n] || null)
     // 作品区锚点：优先 focus-works（旧 glb）；缺省（intro3d 统一命名不导）则复用末时间轴节点 focus-M。
     const works = focusNode || pts[pts.length - 1] || null
     // 首页锚点：focus-start / focus-0；都没有则回退首个时间轴节点。
     const start = startPoint || pts[0] || null
-    const eyeL = clone.getObjectByName('eye_L') as THREE.Mesh | null
-    const eyeR = clone.getObjectByName('eye_R') as THREE.Mesh | null
-
-    // The GLB eye meshes contain baked eye shading, including stray dark marks near the lids.
-    // Keep the domes and their placement fixed, use clean sclera material copies, and retain
-    // the separate natural iris + moving black pupil geometry.
-    const makePupil = (eye: THREE.Mesh | null, name: string) => {
-      if (!eye) return null
-      const original = Array.isArray(eye.material) ? eye.material[0] : eye.material
-      if (original instanceof THREE.MeshStandardMaterial) {
-        const sclera = original.clone()
-        // These meshes are dedicated to the eyeballs. Dropping only their atlas texture
-        // removes the painted lid-edge smudges while retaining the 3D sclera shape.
-        sclera.map = null
-        sclera.color.set('#f4f1ec')
-        sclera.roughness = 0.48
-        sclera.metalness = 0
-        sclera.needsUpdate = true
-        eye.material = sclera
-      }
-
-      const pupil = new THREE.Group()
-      pupil.name = name
-      // GLB is Y-up with the eye front facing +Z; place the iris on the visible surface.
-      pupil.position.set(0, 0, 0.044)
-      const iris = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 32, 24),
-        new THREE.MeshStandardMaterial({ color: '#4b4036', roughness: 0.34, metalness: 0 }),
-      )
-      iris.name = `${name}_iris`
-      iris.scale.set(0.023, 0.022, 0.004)
-      iris.castShadow = false
-      iris.receiveShadow = false
-      const black = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 32, 24),
-        new THREE.MeshStandardMaterial({ color: '#100e0d', roughness: 0.22, metalness: 0 }),
-      )
-      black.name = `${name}_black`
-      black.scale.set(0.0115, 0.0125, 0.003)
-      black.position.z = 0.005
-      black.castShadow = false
-      black.receiveShadow = false
-      pupil.add(iris, black)
-      eye.add(pupil)
-      return pupil
+    if (eyes.length > 1) {
+      const xs = eyes.map((eye) => eye.x)
+      const middle = (Math.min(...xs) + Math.max(...xs)) / 2
+      eyes.forEach((eye) => {
+        eye.sx = eye.x < middle ? -1 : 1
+      })
+    } else {
+      eyes.forEach((eye) => {
+        eye.sx = 0
+      })
     }
-    const pupilL = makePupil(eyeL, 'pupil_L')
-    const pupilR = makePupil(eyeR, 'pupil_R')
     return {
       model: clone,
+      eyes,
       points: pts,
       startPoint: start,
       glbCam,
       focusNode: works,
-      eyeL,
-      eyeR,
-      pupilL,
-      pupilR,
     }
   }, [scene])
 
@@ -200,17 +178,32 @@ function Man2({
   // 不切换激活相机（避免后处理 CoC 缓存旧相机 near/far 导致整体糊）。
   // 改为每帧把 glb 相机的世界变换 + fov 拷到默认相机上。
 
-  // window 级鼠标输入（smouse 为缓动后的值）
+  // Pointer position feeds the camera parallax and local pupil tracking.
   const mouse = useRef({ x: 0, y: 0 })
   const smouse = useRef({ x: 0, y: 0 })
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      mouse.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
+    const canvas = gl.domElement
+    const updatePointer = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      const rect = canvas.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return
+      const x = ((e.clientX - rect.left) / rect.width) * 2 - 1
+      const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1)
+      mouse.current.x = x
+      mouse.current.y = y
     }
-    window.addEventListener('mousemove', onMove)
-    return () => window.removeEventListener('mousemove', onMove)
-  }, [])
+    const updateFromOverlay = (e: PointerEvent) => {
+      if (e.target !== canvas) updatePointer(e)
+    }
+    canvas.addEventListener('pointermove', updatePointer)
+    // The scrollable HTML layer sits above the canvas, so keep tracking when the
+    // pointer is over that layer too. Canvas events are already handled above.
+    window.addEventListener('pointermove', updateFromOverlay)
+    return () => {
+      canvas.removeEventListener('pointermove', updatePointer)
+      window.removeEventListener('pointermove', updateFromOverlay)
+    }
+  }, [gl])
 
   // 触屏或窄视口下调整构图以适配较小屏幕。
   const isMobile = useRef(
@@ -237,11 +230,9 @@ function Man2({
   const camScl = useRef(new THREE.Vector3())
   const paraEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
   const paraQuat = useRef(new THREE.Quaternion())
-  const pupilProjection = useRef({
-    center: new THREE.Vector3(),
-    right: new THREE.Vector3(),
-    up: new THREE.Vector3(),
-  })
+  const tmpEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
+  const tmpQuat = useRef(new THREE.Quaternion())
+  const desiredQuat = useRef(new THREE.Quaternion())
 
   useFrame((_, dt) => {
     const a = 1 - Math.pow(cam.damping, dt)
@@ -388,42 +379,44 @@ function Man2({
       }
     }
 
-    // Cursor tracking moves only the iris/pupil groups. The original eye domes,
-    // sockets, lids and brows stay fixed; position is clamped to an elliptical range.
-    if (camera.isPerspectiveCamera && !isMobile.current) {
-      camera.updateWorldMatrix(true, false)
-      const { center, right, up } = pupilProjection.current
-      const follow = (eye: THREE.Mesh | null, pupil: THREE.Group | null) => {
-        if (!eye || !pupil) return
-        eye.updateWorldMatrix(true, false)
-        center.set(0, 0, 0)
-        right.set(0.045, 0, 0)
-        up.set(0, 0.035, 0)
-        eye.localToWorld(center).project(camera)
-        eye.localToWorld(right).project(camera)
-        eye.localToWorld(up).project(camera)
-        const ndcPerLocalX = right.x - center.x
-        const ndcPerLocalZ = up.y - center.y
-        const targetX = Math.abs(ndcPerLocalX) > 1e-5
-          ? THREE.MathUtils.clamp(((mouse.current.x - center.x) / ndcPerLocalX) * 0.045, -0.031, 0.031)
-          : 0
-        const targetY = Math.abs(ndcPerLocalZ) > 1e-5
-          ? THREE.MathUtils.clamp(((mouse.current.y - center.y) / ndcPerLocalZ) * 0.035, -0.012, 0.012)
-          : 0
-        const edge = Math.hypot(targetX / 0.021, targetY / 0.012)
-        const edgeScale = edge > 1 ? 1 / edge : 1
-        const x = targetX * edgeScale
-        const y = targetY * edgeScale
-        // The GLB eyeball radii are .089 wide, .058 tall, and .040 deep.
-        // Track only within a human-sized ellipse and keep the iris on its curved +Z surface.
-        const surfaceZ = 0.04 * Math.sqrt(Math.max(0.12, 1 - (x * x) / (0.089 * 0.089) - (y * y) / (0.058 * 0.058))) + 0.004
-        const easing = 1 - Math.pow(0.035, Math.max(0, dt))
-        pupil.position.x += (x - pupil.position.x) * easing
-        pupil.position.y += (y - pupil.position.y) * easing
-        pupil.position.z += (surfaceZ - pupil.position.z) * easing
-      }
-      follow(eyeL, pupilL)
-      follow(eyeR, pupilR)
+    if (!eyeConfig.enabled || eyes.length === 0 || isMobile.current) return
+    const sx = eyeConfig.invertX ? -1 : 1
+    const sy = eyeConfig.invertY ? -1 : 1
+
+    let ax = 0
+    let ay = 0
+    for (const eye of eyes) {
+      eye.obj.getWorldPosition(tmpVec.current).project(camera)
+      ax += tmpVec.current.x
+      ay += tmpVec.current.y
+    }
+    ax /= eyes.length
+    ay /= eyes.length
+    const mx = mouse.current.x - ax
+    const my = mouse.current.y - ay
+    const yawBase = THREE.MathUtils.clamp(
+      sx * mx * THREE.MathUtils.degToRad(MAX_EYE_YAW_DEG) * EYE_TRACKING_STRENGTH,
+      -THREE.MathUtils.degToRad(MAX_EYE_YAW_DEG),
+      THREE.MathUtils.degToRad(MAX_EYE_YAW_DEG),
+    )
+    const pitch = THREE.MathUtils.clamp(
+      sy * -my * THREE.MathUtils.degToRad(MAX_EYE_PITCH_DEG) * EYE_TRACKING_STRENGTH,
+      -THREE.MathUtils.degToRad(MAX_EYE_PITCH_DEG),
+      THREE.MathUtils.degToRad(MAX_EYE_PITCH_DEG),
+    )
+    const dist = Math.hypot(mx, my)
+    const convWeight = THREE.MathUtils.clamp(1 - dist / eyeConfig.crossRadius, 0, 1)
+    const convRad = THREE.MathUtils.degToRad(eyeConfig.crossEye) * convWeight
+    for (const e of eyes) {
+      const yaw = THREE.MathUtils.clamp(
+        yawBase - e.sx * convRad,
+        -THREE.MathUtils.degToRad(MAX_EYE_YAW_DEG),
+        THREE.MathUtils.degToRad(MAX_EYE_YAW_DEG),
+      )
+      tmpEuler.current.set(pitch, yaw, 0)
+      tmpQuat.current.setFromEuler(tmpEuler.current)
+      desiredQuat.current.copy(tmpQuat.current).multiply(e.base)
+      e.obj.quaternion.slerp(desiredQuat.current, eyeConfig.smooth)
     }
 
   })
