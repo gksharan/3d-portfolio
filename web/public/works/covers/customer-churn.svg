@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="300" viewBox="0 0 450 300" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="35" y1="10" x2="414" y2="292" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20211f"/><stop offset="1" stop-color="#0b1015"/>
+    </linearGradient>
+    <linearGradient id="chart" x1="95" y1="202" x2="345" y2="105" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4bf78"/><stop offset="1" stop-color="#ff7e86"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(165 114 -145 209 221 150)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb978" stop-opacity=".11"/><stop offset="1" stop-color="#ffb978" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="450" height="300" rx="16" fill="url(#bg)"/>
+  <rect width="450" height="300" rx="16" fill="url(#glow)"/>
+  <text x="32" y="42" fill="#f3f0e8" fill-opacity=".9" font-family="Arial,sans-serif" font-size="15" letter-spacing="2.6">CUSTOMER RETENTION ANALYTICS</text>
+  <rect x="31" y="68" width="388" height="174" rx="12" fill="#11171d" stroke="#fff" stroke-opacity=".12"/>
+  <path d="M61 103H391M61 140H391M61 177H391M61 214H391" stroke="#fff" stroke-opacity=".07"/>
+  <path d="M61 91V216H392" stroke="#fff" stroke-opacity=".2"/>
+  <path d="M76 119c28-9 34 15 60 5s33 17 58 7 30 13 55 2 34 15 55 4 31 9 71-12" stroke="url(#chart)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M77 119c28-9 34 15 60 5s33 17 58 7 30 13 55 2 34 15 55 4 31 9 71-12v95H77V119Z" fill="url(#chart)" fill-opacity=".08"/>
+  <circle cx="364" cy="130" r="5" fill="#ff9b83" stroke="#ffd5a4" stroke-width="2"/>
+  <g transform="translate(287 159)">
+    <rect width="97" height="59" rx="9" fill="#1c2529" stroke="#9ddbc9" stroke-opacity=".48"/>
+    <path d="M19 39V30m15 9V20m15 19V26m15 13V15" stroke="#9ddbc9" stroke-width="5" stroke-linecap="round"/>
+    <path d="m74 17 6 6 10-12" stroke="#f4bf78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(39 257)" fill="#c6d0d5" fill-opacity=".68" font-family="Arial,sans-serif" font-size="11" letter-spacing="1.6">
+    <text>CLASSIFICATION</text><circle cx="124" cy="-4" r="2" fill="#f4bf78"/><text x="136">MODEL EVALUATION</text><circle cx="285" cy="-4" r="2" fill="#f4bf78"/><text x="297">RETENTION</text>
+  </g>
+</svg>

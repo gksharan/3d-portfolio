@@ -82,13 +82,47 @@ export const WORKS: WorksLang = {
         },
       ],
     },
+    {
+      id: 'spectra',
+      no: '03',
+      title: 'Spectra',
+      tagline: 'Machine Learning · Spectroscopy · Molecular Structure',
+      coverAlt: 'Spectroscopy visualization connecting IR and NMR signal graphs to a molecular structure prediction.',
+      items: [
+        {
+          name: 'Spectra — From Spectra to Structure',
+          meta: 'A PyTorch research prototype that predicts molecular features from IR and NMR spectra, then ranks candidate structures.',
+          tags: ['Python', 'PyTorch', 'RDKit', 'Spectroscopy', 'Multi-task Learning', 'Streamlit'],
+          link: 'https://github.com/gksharan/spectra',
+          slug: 'spectra',
+        },
+      ],
+    },
+    {
+      id: 'churn',
+      no: '04',
+      title: 'Customer Churn',
+      tagline: 'Applied Machine Learning · Customer Analytics',
+      coverAlt: 'Customer analytics dashboard showing churn risk, customer retention, and model evaluation charts.',
+      items: [
+        {
+          name: 'Telecom Customer Churn Prediction',
+          meta: 'A scikit-learn pipeline that predicts customer churn, tunes logistic regression, and reports evaluation charts.',
+          tags: ['Python', 'scikit-learn', 'Pandas', 'Logistic Regression', 'GridSearchCV', 'ROC-AUC'],
+          link: 'https://github.com/gksharan/customer_churn_prediction',
+          slug: 'customer-churn',
+        },
+      ],
+    },
   ],
 }
 
-// Project artwork for the two portfolio sections, served from public/works/.
+// Project artwork for each portfolio section, served from public/works/covers/.
 export const SECTION_COVERS: Record<string, string> = {
   vision: `${import.meta.env.BASE_URL}works/project1_computer_vision.svg`,
   rag: `${import.meta.env.BASE_URL}works/project2_generative_ai.svg`,
+  spectra: `${import.meta.env.BASE_URL}works/covers/spectra.svg`,
+  churn: `${import.meta.env.BASE_URL}works/covers/customer-churn.svg`,
 }
 
 // 统计一个板块的作品数（items 或 groups 求和），用于索引行 hover 显示
