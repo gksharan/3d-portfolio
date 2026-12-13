@@ -50,7 +50,12 @@ function SectionCard({
       </div>
       <div className="wk-card-cover">
         {cover && !coverError ? (
-          <img src={cover} alt="" onError={() => setCoverError(true)} />
+          <img
+            src={cover}
+            alt={section.coverAlt || ''}
+            loading="lazy"
+            onError={() => setCoverError(true)}
+          />
         ) : (
           <div className="wk-card-cover-ph" aria-hidden="true">
             <span className="wk-card-cover-no">{section.no}</span>

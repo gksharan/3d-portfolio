@@ -18,6 +18,7 @@ export interface WorkSection {
   no: string
   title: string
   tagline: string
+  coverAlt?: string
   items?: WorkListItem[]
   groups?: WorkGroup[]
   awards?: string[]
@@ -55,6 +56,7 @@ export const WORKS: WorksLang = {
       no: '01',
       title: 'Computer Vision',
       tagline: 'PyTorch · U-Net · Conditional GAN',
+      coverAlt: 'Computer vision illustration showing face detection and conditional GAN restoration.',
       items: [
         {
           name: 'Face Deblurring and Detection using Conditional GAN',
@@ -69,6 +71,7 @@ export const WORKS: WorksLang = {
       no: '02',
       title: 'Generative AI',
       tagline: 'Multimodal RAG · Conversational PDF AI',
+      coverAlt: 'Generative AI illustration showing a PDF question answered through multimodal retrieval.',
       items: [
         {
           name: 'Multimodal RAG – Conversational AI for PDF Understanding',
@@ -82,8 +85,11 @@ export const WORKS: WorksLang = {
   ],
 }
 
-// Section cards use their built-in numbered treatment when no cover is supplied.
-export const SECTION_COVERS: Record<string, string> = {}
+// Project artwork for the two portfolio sections, served from public/works/.
+export const SECTION_COVERS: Record<string, string> = {
+  vision: `${import.meta.env.BASE_URL}works/project1_computer_vision.svg`,
+  rag: `${import.meta.env.BASE_URL}works/project2_generative_ai.svg`,
+}
 
 // 统计一个板块的作品数（items 或 groups 求和），用于索引行 hover 显示
 export function sectionCount(section: WorkSection): number {
