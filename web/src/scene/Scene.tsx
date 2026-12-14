@@ -22,15 +22,15 @@ const MAX_EYE_PITCH_DEG = 4
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
 function Lights() {
   const c = {
-    envIntensity: 0.95,
-    hemiIntensity: 1.25,
+    envIntensity: 1.0,
+    hemiIntensity: 0.95,
     hemiSky: '#ffffff',
-    hemiGround: '#404040',
-    keyIntensity: 1.8,
-    keyColor: '#ffd9c6',
+    hemiGround: '#303844',
+    keyIntensity: 1.45,
+    keyColor: '#ffe0c8',
     keyPos: [5, 8, 5] as [number, number, number],
-    fillIntensity: 1.55,
-    fillColor: '#9fc6ff',
+    fillIntensity: 0.8,
+    fillColor: '#a9c8ed',
     fillPos: [-5, 4, -4] as [number, number, number],
   }
 
@@ -51,7 +51,7 @@ function Lights() {
         intensity={c.keyIntensity}
         color={c.keyColor}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
       />
       <directionalLight position={c.fillPos} intensity={c.fillIntensity} color={c.fillColor} />
     </>
@@ -70,14 +70,17 @@ function Man2({
   const scale = 2.25
   const rotationY = 0
 
-  // mobilePullback：移动端相机沿「焦点→相机」方向拉远的倍率（1 = 不变，1.2 = 远 20%）
+  // Narrow-screen camera pullback keeps the complete portrait in frame without changing the GLB.
   // mobileTimelineShift：移动端「时间轴阶段」相机水平位移，单位=视距占比（正=左移，负=右移，0=关）
   const cam = {
-    damping: 0.11,
-    dwell: 0.22,
+    damping: 0.075,
+    dwell: 0.16,
     parallax: 4,
     parallaxEase: 0.1,
-    mobilePullback: 1.2,
+    mobilePullback: 1.12,
+    compactPullback: 1.12,
+    portraitFovBoost: 2,
+    compactFovBoost: 2,
     mobileTimelineShift: 0.12,
   }
 
@@ -92,6 +95,7 @@ function Man2({
 
   const get = useThree((s) => s.get)
   const gl = useThree((s) => s.gl)
+  const size = useThree((s) => s.size)
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
 
   // Clone the complete model, including its baked portrait stickers and camera timeline.
@@ -205,12 +209,10 @@ function Man2({
     }
   }, [gl])
 
-  // 触屏或窄视口下调整构图以适配较小屏幕。
-  const isMobile = useRef(
-    typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches === true ||
-        window.innerWidth <= 640)
-  )
+  // Read live canvas dimensions so rotation and resizing update the portrait framing.
+  const aspect = size.width / Math.max(1, size.height)
+  const isPortrait = aspect < 0.8
+  const isCompact = isPortrait || size.width <= 640
 
   // 履历锚点 DOM 元素（决定当前播放到第几段）
   const anchorEls = useRef<any>(null)
@@ -358,14 +360,15 @@ function Man2({
         .copy(camPos.current)
         .sub(focusRef.current)
         .applyQuaternion(paraQuat.current)
-      // 移动端沿「焦点→相机」方向整体拉远：焦点屏幕位置不变，主体更小、留白更多
-      if (isMobile.current) tmpVec.current.multiplyScalar(cam.mobilePullback)
+      // Pull the camera back on narrow screens; the GLB camera and focus anchors stay aligned.
+      if (isPortrait) tmpVec.current.multiplyScalar(cam.mobilePullback)
+      else if (isCompact) tmpVec.current.multiplyScalar(cam.compactPullback)
       tmpVec.current.add(focusRef.current)
       camera.position.copy(tmpVec.current)
       camera.quaternion.multiplyQuaternions(paraQuat.current, camQuat.current)
       // 移动端「时间轴阶段」把镜头整体左移，让主体从满宽文字后错开。
       // 权重：从 Hero 渐入(s: -0.8→0.3)、进入作品区随 smoothOff 渐出 → 无跳变。
-      if (isMobile.current && cam.mobileTimelineShift !== 0) {
+      if (isCompact && cam.mobileTimelineShift !== 0) {
         const tlWeight = THREE.MathUtils.smoothstep(s, -0.8, 0.3) * (1 - smoothOff)
         if (tlWeight > 0) {
           // translateX 沿局部 +X（屏幕右）；取负 → 相机左移
@@ -373,13 +376,15 @@ function Man2({
           camera.translateX(-dist * cam.mobileTimelineShift * tlWeight)
         }
       }
-      if (camera.fov !== glbCam.fov) {
-        camera.fov = glbCam.fov
+      const fovBoost = isPortrait ? cam.portraitFovBoost : isCompact ? cam.compactFovBoost : 0
+      const targetFov = glbCam.fov + fovBoost
+      if (Math.abs(camera.fov - targetFov) > 0.01) {
+        camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 8, dt)
         camera.updateProjectionMatrix()
       }
     }
 
-    if (!eyeConfig.enabled || eyes.length === 0 || isMobile.current) return
+    if (!eyeConfig.enabled || eyes.length === 0 || isCompact) return
     const sx = eyeConfig.invertX ? -1 : 1
     const sy = eyeConfig.invertY ? -1 : 1
 

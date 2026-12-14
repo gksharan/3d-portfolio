@@ -90,12 +90,12 @@ canvas {
 /* ---------- 首屏 ---------- */
 .hero {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  /* 标题正文略下移 */
-  padding-bottom: 6vh;
+  padding-bottom: clamp(76px, 10vh, 120px);
 }
 
 /* 首屏底部渐变底色（滚动后由 framer 控制淡出） */
@@ -112,7 +112,7 @@ canvas {
 }
 
 .scroll-cue {
-  margin-top: 3vh;
+  margin-top: 2.2vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -275,9 +275,10 @@ canvas {
 
 /* ---------- About 叠层（标题 Rancho + 正文 Cormorant Upright） ---------- */
 .about {
+  width: min(100%, 1040px);
   text-align: center;
   pointer-events: none;
-  padding: 0 24px;
+  padding: 0 clamp(20px, 5vw, 64px);
 }
 /* 入场动画放内层：其 fill:both 只锁内层 opacity，不影响外层滚动 opacity */
 .about-intro {
@@ -287,21 +288,27 @@ canvas {
 .about-title {
   font-family: 'Mansalva', cursive;
   font-weight: 400;
-  font-size: clamp(30px, 7.2vw, 80px);
+  font-size: clamp(34px, 6.8vw, 76px);
   line-height: 1;
   letter-spacing: 0.01em;
   color: var(--ink);
   margin-bottom: 0.3em;
+  text-shadow: 0 2px 24px rgba(7, 11, 16, 0.24);
 }
 
 .about-body {
   margin: 0.5em auto 0;
-  max-width: min(660px, 88vw);
+  max-width: min(820px, 90vw);
   font-family: 'Cormorant Upright', Georgia, serif;
   font-weight: 500;
-  font-size: clamp(8px, 1.05vw, 16px);
-  line-height: 1.2;
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.4;
   color: var(--ink);
+  text-shadow: 0 1px 12px rgba(7, 11, 16, 0.52);
+}
+
+.about-body + .about-body {
+  margin-top: 0.72em;
 }
 
 /* Timeline links remain clickable above the fixed canvas. */
@@ -1402,6 +1409,33 @@ canvas {
    移动端适配（≤640px）——置于文件末尾，确保覆盖前面同优先级的基础规则
    ================================================================== */
 @media (max-width: 640px) {
+  .hero {
+    padding-bottom: clamp(88px, 11svh, 128px);
+  }
+
+  .about {
+    padding-inline: clamp(20px, 6vw, 30px);
+  }
+
+  .about-title {
+    font-size: clamp(36px, 10vw, 48px);
+    margin-bottom: 0.34em;
+  }
+
+  .about-body {
+    max-width: 42rem;
+    font-size: clamp(14px, 3.5vw, 16px);
+    line-height: 1.38;
+  }
+
+  .scroll-cue {
+    margin-top: 2vh;
+  }
+
+  .hm-bl {
+    display: none;
+  }
+
   /* 3) 时间轴文案可读性：每条履历文字落在一块圆角深色半透卡片（tl-body）上，
         与明亮杂乱的 3D 背景清晰分离；标题不在卡片内，单独加紧贴字缘的 1px 暗描边。 */
   .tl-body {
