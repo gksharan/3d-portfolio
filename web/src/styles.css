@@ -293,18 +293,18 @@ canvas {
   letter-spacing: 0.01em;
   color: var(--ink);
   margin-bottom: 0.3em;
-  text-shadow: 0 2px 24px rgba(7, 11, 16, 0.24);
+  text-shadow: 0 2px 24px rgba(7, 11, 16, 0.38);
 }
 
 .about-body {
   margin: 0.5em auto 0;
   max-width: min(820px, 90vw);
   font-family: 'Cormorant Upright', Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(14px, 1.05vw, 16px);
-  line-height: 1.4;
-  color: var(--ink);
-  text-shadow: 0 1px 12px rgba(7, 11, 16, 0.52);
+  font-weight: 600;
+  font-size: clamp(15px, 1.12vw, 17px);
+  line-height: 1.42;
+  color: #fffdf7;
+  text-shadow: 0 1px 3px rgba(7, 11, 16, 0.9), 0 2px 16px rgba(7, 11, 16, 0.82);
 }
 
 .about-body + .about-body {
@@ -1424,8 +1424,8 @@ canvas {
 
   .about-body {
     max-width: 42rem;
-    font-size: clamp(14px, 3.5vw, 16px);
-    line-height: 1.38;
+    font-size: clamp(15px, 3.8vw, 17px);
+    line-height: 1.4;
   }
 
   .scroll-cue {
