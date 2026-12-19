@@ -19,10 +19,7 @@ function Backdrop() {
   )
 }
 
-const COPY = [
-  'I’m Sharan GK, an MCA student specializing in AI and Machine Learning. I train, evaluate, and improve deep learning models in PyTorch—CNNs, U-Net, Conditional GANs—and build transformer-based RAG apps with Hugging Face, LangChain, and FastAPI.',
-  'I’m seeking an AI/ML internship applying deep learning to high-performance, GPU-accelerated systems, with strong Python/C fundamentals and focus on model architecture, loss design, benchmarking, and software reliability.',
-]
+const HERO_SPECIALTIES = ['DEEP LEARNING', 'GENAI', 'RAG']
 
 function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
   const aboutRef = useRef(null)
@@ -37,7 +34,7 @@ function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
   // 视差：标题上升更快、字距随滚动拉开；正文上升慢一点
   const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
   const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
-  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
+  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.06em'])
   return (
     <section className="hero">
       <motion.div
@@ -48,13 +45,15 @@ function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
         {/* 入场动画放内层，避免其 fill 锁住 opacity 覆盖外层滚动 opacity */}
         <div className="about-intro">
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
-            Sharan GK
+            Sharan <span className="about-title-accent">GK</span>
           </motion.h1>
-            {COPY.map((paragraph) => (
-              <motion.p className="about-body" style={{ y: bodyY }} key={paragraph}>
-                {paragraph}
-              </motion.p>
-            ))}
+          <div className="about-kicker"><span className="about-kicker-dot" />AI/ML STUDENT &amp; DEVELOPER</div>
+          <motion.p className="about-body" style={{ y: bodyY }}>
+            AI/ML student building useful AI.
+          </motion.p>
+          <div className="about-specialties" aria-label="Areas of focus">
+            {HERO_SPECIALTIES.map((specialty) => <span key={specialty}>{specialty}</span>)}
+          </div>
         </div>
       </motion.div>
       <motion.div className="scroll-cue" style={{ opacity: cueOpacity }} aria-hidden="true">
