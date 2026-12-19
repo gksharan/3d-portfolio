@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type Ref } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
 import { getWorkDoc } from '../data/workDocs'
+import walkerSprite from '../assets/sharan-walk-cycle.svg'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -220,6 +221,7 @@ export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
   const data = WORKS
   const sections = data.sections
   const count = sections.length
+  const reduceMotion = useReducedMotion()
 
   const [active, setActive] = useState<WorkListItem | null>(null) // 当前打开详情的作品 item
 
@@ -249,6 +251,7 @@ export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
 
   // px 数值插值（比 vw 字符串更顺）；竖滚行程与横移 1:1
   const x = useTransform(scrollYProgress, [0, 1], [0, -scrollRange])
+  const walkerPosition = useTransform(scrollYProgress, [0, 1], ['4%', '96%'])
   // 横移到底时「继续下滑」提示渐隐
   const hintOpacity = useTransform(scrollYProgress, [0.85, 1], [1, 0])
 
@@ -283,6 +286,10 @@ export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
 
           <div className="wk-progress" aria-hidden="true">
             <motion.div className="wk-progress-fill" style={{ scaleX: scrollYProgress }} />
+            <motion.div
+              className="wk-walker"
+              style={{ left: reduceMotion ? '50%' : walkerPosition, backgroundImage: `url(${walkerSprite})` }}
+            />
           </div>
           <motion.span className="wk-hint" style={{ opacity: hintOpacity }} aria-hidden="true">
             {data.hint}
